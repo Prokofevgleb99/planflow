@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>+1% каждый день</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;900&family=Geologica:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #080810;
+  --s1:       #0e0e18;
+  --s2:       #141422;
+  --s3:       #1a1a2c;
+  --s4:       #222236;
+  --b1:       rgba(255,255,255,0.05);
+  --b2:       rgba(255,255,255,0.09);
+  --b3:       rgba(255,255,255,0.14);
+  --tx:       #eeeef8;
+  --tx2:      #8888a8;
+  --tx3:      #4a4a66;
+  --ac:       #c8f064;      /* lime accent — growth, vitality */
+  --ac-dim:   rgba(200,240,100,0.12);
+  --ac-glow:  rgba(200,240,100,0.22);
+  --blue:     #6ea8fe;
+  --blue-dim: rgba(110,168,254,0.12);
+  --gold:     #f5c842;
+  --gold-dim: rgba(245,200,66,0.12);
+  --red:      #ff6b6b;
+  --red-dim:  rgba(255,107,107,0.12);
+  --teal:     #4dd9c0;
+  --teal-dim: rgba(77,217,192,0.12);
+  --rose:     #f97fa8;
+  --rose-dim: rgba(249,127,168,0.12);
+  --r:        18px;
+  --r-sm:     12px;
+  --nav:      68px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Geologica',sans-serif;
+  background:var(--bg);
+  color:var(--tx);
+  font-size:14px;
+  line-height:1.5;
+}
+::-webkit-scrollbar{width:0}
+
+/* ══ PAGES ══ */
+#app{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.pages{
+  flex:1;overflow:hidden;position:relative;
+}
+.page{
+  position:absolute;inset:0;
+  overflow-y:auto;
+  padding:16px 14px calc(var(--nav) + 20px);
+  opacity:0;pointer-events:none;
+  transform:translateY(8px);
+  transition:opacity .22s ease,transform .22s ease;
+}
+.page.active{opacity:1;pointer-events:all;transform:translateY(0)}
+
+/* ══ BOTTOM NAV ══ */
+nav{
+  height:var(--nav);
+  background:rgba(8,8,16,.96);
+  backdrop-filter:blur(24px);
+  border-top:1px solid var(--b1);
+  display:flex;align-items:center;
+  padding:0 4px;
+  flex-shrink:0;
+  z-index:50;
+}
+.ni{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;gap:3px;
+  padding:6px 0;border-radius:12px;
+  cursor:pointer;transition:background .18s;
+  position:relative;
+}
+.ni.active{background:rgba(200,240,100,0.08)}
+.ni-ico{font-size:19px;line-height:1;transition:transform .2s}
+.ni.active .ni-ico{transform:scale(1.15)}
+.ni-lbl{
+  font-size:9px;font-weight:600;
+  color:var(--tx3);letter-spacing:.4px;
+  text-transform:uppercase;transition:color .18s;
+}
+.ni.active .ni-lbl{color:var(--ac)}
+.ni-dot{
+  position:absolute;top:4px;right:calc(50% - 18px);
+  width:6px;height:6px;border-radius:50%;
+  background:var(--red);
+  display:none;
+}
+.ni-dot.show{display:block}
+
+/* ══ SECTION HEADER ══ */
+.ph{margin-bottom:20px}
+.ph-title{
+  font-family:'Unbounded',sans-serif;
+  font-size:22px;font-weight:900;
+  letter-spacing:-.5px;
+  line-height:1.1;
+}
+.ph-sub{font-size:12px;color:var(--tx3);margin-top:4px;font-weight:400}
+
+/* ══ CARDS ══ */
+.card{
+  background:var(--s1);
+  border:1px solid var(--b1);
+  border-radius:var(--r);
+  padding:16px;
+  margin-bottom:10px;
+  transition:border-color .18s,background .18s;
+}
+.card:active{background:var(--s2);border-color:var(--b2)}
+.card-row{display:flex;align-items:center;justify-content:space-between}
+
+/* ══ STAT GRID ══ */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.sc{
+  background:var(--s1);border:1px solid var(--b1);
+  border-radius:var(--r);padding:14px;
+  position:relative;overflow:hidden;
+}
+.sc::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 80% 20%,var(--glow,transparent) 0%,transparent 65%);
+  pointer-events:none;
+}
+.sc.lime{--glow:var(--ac-glow)}
+.sc.blue{--glow:rgba(110,168,254,.2)}
+.sc.gold{--glow:rgba(245,200,66,.18)}
+.sc.red {--glow:rgba(255,107,107,.18)}
+.sc.teal{--glow:rgba(77,217,192,.18)}
+.sc.rose{--glow:rgba(249,127,168,.18)}
+.sc-lbl{font-size:10px;color:var(--tx3);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.sc-val{
+  font-family:'Unbounded',sans-serif;
+  font-size:20px;font-weight:900;
+  margin-top:6px;letter-spacing:-.5px;
+}
+.sc-val.lime{color:var(--ac)}
+.sc-val.blue{color:var(--blue)}
+.sc-val.gold{color:var(--gold)}
+.sc-val.red {color:var(--red)}
+.sc-val.teal{color:var(--teal)}
+.sc-val.rose{color:var(--rose)}
+.sc-sub{font-size:11px;color:var(--tx3);margin-top:2px}
+
+/* ══ PROGRESS ══ */
+.pbar{height:3px;background:var(--s4);border-radius:4px;overflow:hidden;margin:8px 0}
+.pfill{height:100%;border-radius:4px;transition:width .5s ease}
+.pfill.lime{background:linear-gradient(90deg,#9fc83a,var(--ac))}
+.pfill.blue{background:linear-gradient(90deg,#4a80e0,var(--blue))}
+.pfill.gold{background:linear-gradient(90deg,#c89a20,var(--gold))}
+.pfill.teal{background:linear-gradient(90deg,#2ab89a,var(--teal))}
+
+/* ══ BADGE ══ */
+.badge{
+  display:inline-flex;align-items:center;
+  font-size:10px;font-weight:600;
+  padding:3px 8px;border-radius:20px;
+  text-transform:uppercase;letter-spacing:.4px;
+}
+.badge.lime{background:var(--ac-dim);color:var(--ac)}
+.badge.blue{background:var(--blue-dim);color:var(--blue)}
+.badge.gold{background:var(--gold-dim);color:var(--gold)}
+.badge.red {background:var(--red-dim);color:var(--red)}
+.badge.teal{background:var(--teal-dim);color:var(--teal)}
+.badge.rose{background:var(--rose-dim);color:var(--rose)}
+
+/* ══ BTN ══ */
+.btn{
+  width:100%;padding:15px;
+  border:none;border-radius:var(--r);
+  font-family:'Geologica',sans-serif;
+  font-size:14px;font-weight:600;
+  cursor:pointer;transition:opacity .15s,transform .12s;
+  margin-top:8px;
+}
+.btn:active{opacity:.8;transform:scale(.98)}
+.btn-primary{
+  background:var(--ac);color:#0a0f00;
+  box-shadow:0 4px 28px var(--ac-glow);
+  font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;
+}
+.btn-ghost{
+  background:var(--s3);color:var(--tx2);
+  border:1px solid var(--b2);
+  font-size:13px;
+}
+.btn-sm{
+  padding:7px 13px;font-size:12px;font-weight:600;
+  border:none;border-radius:10px;
+  background:var(--s3);color:var(--tx2);
+  border:1px solid var(--b2);cursor:pointer;
+  transition:all .15s;
+}
+.btn-sm:active{background:var(--ac-dim);color:var(--ac);border-color:var(--ac)}
+.btn-icon{
+  width:34px;height:34px;border-radius:10px;
+  border:1px solid var(--b2);background:var(--s3);
+  color:var(--tx2);font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .15s;flex-shrink:0;
+}
+.btn-icon:active{background:var(--ac-dim);border-color:var(--ac)}
+
+/* ══ FORM ══ */
+.fg{margin-bottom:14px}
+.fl{
+  display:block;font-size:11px;font-weight:600;
+  color:var(--tx3);text-transform:uppercase;
+  letter-spacing:.6px;margin-bottom:7px;
+}
+.fi,.ft,.fs{
+  width:100%;padding:13px 14px;
+  background:var(--s2);border:1.5px solid var(--b2);
+  border-radius:var(--r-sm);color:var(--tx);
+  font-family:'Geologica',sans-serif;font-size:14px;
+  outline:none;transition:border-color .18s;
+  -webkit-appearance:none;
+}
+.fi::placeholder,.ft::placeholder{color:var(--tx3)}
+.fi:focus,.ft:focus{border-color:var(--ac)}
+.ft{resize:none;height:80px;line-height:1.6}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ══ MODAL ══ */
+.overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(10px);
+  display:flex;align-items:flex-end;
+  opacity:0;pointer-events:none;
+  transition:opacity .25s;
+}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{
+  width:100%;background:var(--s1);
+  border-radius:24px 24px 0 0;
+  border-top:1px solid var(--b2);
+  padding:16px 18px 44px;
+  transform:translateY(100%);
+  transition:transform .32s cubic-bezier(.32,.72,0,1);
+  max-height:94vh;overflow-y:auto;
+}
+.overlay.open .modal{transform:translateY(0)}
+.mhandle{
+  width:36px;height:4px;border-radius:4px;
+  background:var(--b3);margin:0 auto 18px;
+}
+.mtitle{
+  font-family:'Unbounded',sans-serif;
+  font-size:18px;font-weight:700;
+  letter-spacing:-.3px;margin-bottom:20px;
+}
+
+/* ══ DIVIDER ══ */
+.div{height:1px;background:var(--b1);margin:16px 0}
+
+/* ══ EMPTY ══ */
+.empty{
+  text-align:center;padding:44px 20px;
+  color:var(--tx3);
+}
+.empty-ico{font-size:40px;margin-bottom:12px;opacity:.6}
+.empty-txt{font-size:13px;line-height:1.7}
+
+/* ══ HABIT ══ */
+.habit-row{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 0;border-bottom:1px solid var(--b1);
+}
+.habit-row:last-child{border-bottom:none}
+.hcheck{
+  width:26px;height:26px;border-radius:8px;
+  border:1.5px solid var(--b3);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;
+  transition:all .18s;background:var(--s3);
+}
+.hcheck.done{
+  background:var(--ac);border-color:var(--ac);
+  box-shadow:0 0 12px var(--ac-glow);
+}
+.hcheck.done::after{content:'✓';font-size:13px;color:#0a0f00;font-weight:700}
+.hbody{flex:1}
+.hname{font-size:14px;font-weight:500}
+.hname.done{color:var(--tx3)}
+.hstreak{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:11px;color:var(--gold);margin-top:3px;
+}
+.hdays{
+  display:flex;gap:4px;margin-top:6px;
+}
+.hday{
+  width:20px;height:20px;border-radius:6px;
+  background:var(--s3);font-size:8px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--tx3);
+}
+.hday.done{background:var(--ac-dim);color:var(--ac)}
+.hday.today{border:1px solid var(--ac)}
+
+/* ══ TASK ══ */
+.task-row{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:11px 0;border-bottom:1px solid var(--b1);
+}
+.task-row:last-child{border-bottom:none}
+.tcheck{
+  width:20px;height:20px;border-radius:6px;
+  border:1.5px solid var(--b3);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;margin-top:2px;
+  transition:all .18s;
+}
+.tcheck.done{background:var(--blue);border-color:var(--blue)}
+.tcheck.done::after{content:'✓';font-size:10px;color:#fff;font-weight:700}
+.tbody{flex:1}
+.tname{font-size:13px;font-weight:500}
+.tname.done{text-decoration:line-through;color:var(--tx3)}
+.ttags{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.ttag{
+  font-size:10px;padding:2px 7px;border-radius:6px;
+  background:var(--s3);
+}
+.ttag.time{color:var(--blue)}
+.ttag.cost{color:var(--gold)}
+
+/* ══ EXPENSE ROW ══ */
+.exp-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--b1);
+}
+.exp-row:last-child{border-bottom:none}
+.eico{
+  width:40px;height:40px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.einfo{flex:1}
+.ename{font-size:13px;font-weight:500}
+.edate{font-size:11px;color:var(--tx3);margin-top:1px}
+.eamt{
+  font-family:'Unbounded',sans-serif;
+  font-size:14px;font-weight:700;
+}
+.eamt.out{color:var(--red)}
+.eamt.in {color:var(--ac)}
+
+/* ══ SOMEDAY ROW ══ */
+.sd-row{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 0;border-bottom:1px solid var(--b1);
+}
+.sd-row:last-child{border-bottom:none}
+.sdcheck{
+  width:22px;height:22px;border-radius:7px;
+  border:1.5px solid var(--b3);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;
+  transition:all .18s;background:var(--s3);
+}
+.sdcheck.done{background:var(--rose);border-color:var(--rose)}
+.sdcheck.done::after{content:'✓';font-size:10px;color:#fff;font-weight:700}
+.sdbody{flex:1}
+.sdname{font-size:13px;font-weight:500}
+.sdname.done{text-decoration:line-through;color:var(--tx3)}
+.sdcat{font-size:11px;color:var(--tx3);margin-top:2px}
+.sdprice{font-size:12px;color:var(--gold);font-weight:600}
+
+/* ══ SELF ROW ══ */
+.self-row{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:13px 0;border-bottom:1px solid var(--b1);
+}
+.self-row:last-child{border-bottom:none}
+.selfcheck{
+  width:22px;height:22px;border-radius:50%;
+  border:1.5px solid var(--b3);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;margin-top:1px;
+  transition:all .18s;background:var(--s3);
+}
+.selfcheck.done{background:var(--teal);border-color:var(--teal)}
+.selfcheck.done::after{content:'✓';font-size:10px;color:#fff;font-weight:700}
+.selfbody{flex:1}
+.selfname{font-size:13px;font-weight:500;line-height:1.4}
+.selfname.done{text-decoration:line-through;color:var(--tx3)}
+.selfmeta{font-size:11px;color:var(--tx3);margin-top:3px}
+
+/* ══ HOME HERO ══ */
+.hero{
+  background:linear-gradient(135deg,#111120 0%,#0e1018 100%);
+  border:1px solid rgba(200,240,100,.15);
+  border-radius:20px;padding:22px 18px;
+  margin-bottom:16px;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;
+  top:-60px;right:-60px;width:200px;height:200px;
+  background:radial-gradient(circle,rgba(200,240,100,.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-day{
+  font-size:11px;font-weight:600;color:var(--ac);
+  letter-spacing:.8px;text-transform:uppercase;
+  margin-bottom:6px;
+}
+.hero-title{
+  font-family:'Unbounded',sans-serif;
+  font-size:26px;font-weight:900;
+  line-height:1.1;letter-spacing:-.8px;
+}
+.hero-sub{font-size:13px;color:var(--tx2);margin-top:6px;line-height:1.5}
+.hero-pct{
+  display:inline-flex;align-items:baseline;gap:4px;
+  margin-top:16px;
+}
+.hero-pct-val{
+  font-family:'Unbounded',sans-serif;
+  font-size:36px;font-weight:900;color:var(--ac);
+  line-height:1;
+}
+.hero-pct-lbl{font-size:13px;color:var(--tx2);align-self:flex-end;padding-bottom:4px}
+.hero-bar{margin-top:10px}
+
+/* ══ PROJECT DETAIL ══ */
+.detail-overlay{
+  position:fixed;inset:0;z-index:90;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .3s cubic-bezier(.32,.72,0,1);
+}
+.detail-overlay.open{transform:translateX(0)}
+.detail-head{
+  padding:14px 14px 0;
+  display:flex;align-items:center;gap:10px;
+  flex-shrink:0;
+}
+.detail-back{
+  width:38px;height:38px;border-radius:12px;
+  background:var(--s2);border:1px solid var(--b2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;flex-shrink:0;
+}
+.detail-body{
+  flex:1;overflow-y:auto;
+  padding:16px 14px calc(var(--nav)+20px);
+}
+
+/* ══ CHIP ROW ══ */
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-bottom:16px;padding-bottom:2px}
+.chip{
+  padding:6px 14px;border-radius:20px;
+  border:1.5px solid var(--b2);font-size:12px;
+  color:var(--tx2);cursor:pointer;white-space:nowrap;
+  transition:all .15s;flex-shrink:0;font-weight:500;
+}
+.chip.active{background:var(--ac-dim);border-color:var(--ac);color:var(--ac)}
+
+/* ══ CATEGORY ICONS ══ */
+.cat-food     {background:rgba(255,107,107,.15)}
+.cat-transport{background:rgba(245,200,66,.15)}
+.cat-health   {background:rgba(77,217,192,.15)}
+.cat-home     {background:rgba(110,168,254,.15)}
+.cat-fun      {background:rgba(249,127,168,.15)}
+.cat-other    {background:rgba(138,138,170,.15)}
+
+/* ══ SCROLL SECTION ══ */
+.sec{margin-bottom:22px}
+.sec-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;
+}
+.sec-title{
+  font-size:11px;font-weight:700;color:var(--tx3);
+  text-transform:uppercase;letter-spacing:.8px;
+}
+
+/* ══ TODAY STREAK ══ */
+.streak-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--gold-dim);
+  border:1px solid rgba(245,200,66,.2);
+  border-radius:20px;padding:4px 12px;
+  font-size:12px;color:var(--gold);font-weight:600;
+  margin-bottom:16px;
+}
+
+/* ══ ANIM ══ */
+@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .25s ease forwards}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="pages">
+
+    <!-- ═══════ HOME ═══════ -->
+    <div class="page active" id="p-home">
+      <div class="hero">
+        <div class="hero-day" id="h-date">Загрузка...</div>
+        <div class="hero-title">+1% каждый<br>день</div>
+        <div class="hero-sub" id="h-sub">Сегодня ты можешь стать лучше</div>
+        <div class="hero-pct">
+          <div class="hero-pct-val" id="h-pct">0</div>
+          <div class="hero-pct-lbl">% дня пройдено</div>
+        </div>
+        <div class="hero-bar">
+          <div class="pbar" style="height:5px">
+            <div class="pfill lime" id="h-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg">
+        <div class="sc lime">
+          <div class="sc-lbl">Привычек</div>
+          <div class="sc-val lime" id="hs-hab">0/0</div>
+          <div class="sc-sub">выполнено</div>
+        </div>
+        <div class="sc blue">
+          <div class="sc-lbl">Задач</div>
+          <div class="sc-val blue" id="hs-tasks">0/0</div>
+          <div class="sc-sub">по проектам</div>
+        </div>
+        <div class="sc teal">
+          <div class="sc-lbl">Заработано</div>
+          <div class="sc-val teal" id="hs-income">₽0</div>
+          <div class="sc-sub" id="hs-income-sub">за месяц</div>
+        </div>
+        <div class="sc red">
+          <div class="sc-lbl">Потрачено</div>
+          <div class="sc-val red" id="hs-spend">₽0</div>
+          <div class="sc-sub" id="hs-spend-sub">за месяц</div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-title">Привычки сегодня</span>
+          <button class="btn-sm" onclick="go('habits')">все →</button>
+        </div>
+        <div class="card" id="hs-hab-list" style="padding:4px 14px"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-title">Активные проекты</span>
+          <button class="btn-sm" onclick="go('projects')">все →</button>
+        </div>
+        <div id="hs-proj-list"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-title">Последние расходы</span>
+          <button class="btn-sm" onclick="go('finance')">все →</button>
+        </div>
+        <div class="card" id="hs-exp-list" style="padding:4px 14px"></div>
+      </div>
+    </div>
+
+    <!-- ═══════ PROJECTS ═══════ -->
+    <div class="page" id="p-projects">
+      <div class="ph">
+        <div class="ph-title">Проекты</div>
+        <div class="ph-sub" id="proj-meta">0 проектов</div>
+      </div>
+      <div class="chips" id="proj-chips">
+        <div class="chip active" onclick="filterProj('all',this)">Все</div>
+        <div class="chip" onclick="filterProj('active',this)">Активные</div>
+        <div class="chip" onclick="filterProj('paused',this)">Пауза</div>
+        <div class="chip" onclick="filterProj('done',this)">Готово</div>
+      </div>
+      <div id="proj-list"></div>
+      <button class="btn btn-primary" onclick="openM('m-proj')">+ Новый проект</button>
+    </div>
+
+    <!-- ═══════ HABITS ═══════ -->
+    <div class="page" id="p-habits">
+      <div class="ph">
+        <div class="ph-title">Привычки</div>
+        <div class="ph-sub">Строй лучшую версию себя</div>
+      </div>
+      <div class="streak-badge" id="hab-streak-badge">🔥 <span id="hab-streak-val">0</span> дней подряд</div>
+      <div class="sg">
+        <div class="sc lime">
+          <div class="sc-lbl">Сегодня</div>
+          <div class="sc-val lime" id="hab-today">0/0</div>
+          <div class="sc-sub">выполнено</div>
+        </div>
+        <div class="sc gold">
+          <div class="sc-lbl">Всего</div>
+          <div class="sc-val gold" id="hab-total">0</div>
+          <div class="sc-sub">привычек</div>
+        </div>
+      </div>
+      <div id="hab-list-wrap">
+        <div class="card" style="padding:4px 14px" id="hab-list"></div>
+      </div>
+      <button class="btn btn-primary" onclick="openM('m-hab')">+ Новая привычка</button>
+    </div>
+
+    <!-- ═══════ FINANCE ═══════ -->
+    <div class="page" id="p-finance">
+      <div class="ph">
+        <div class="ph-title">Финансы</div>
+        <div class="ph-sub">Контроль потоков денег</div>
+      </div>
+      <div class="sg">
+        <div class="sc teal">
+          <div class="sc-lbl">Доходы</div>
+          <div class="sc-val teal" id="fin-in">₽0</div>
+          <div class="sc-sub">этот месяц</div>
+        </div>
+        <div class="sc red">
+          <div class="sc-lbl">Расходы</div>
+          <div class="sc-val red" id="fin-out">₽0</div>
+          <div class="sc-sub">этот месяц</div>
+        </div>
+      </div>
+      <div class="card" style="padding:14px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="font-size:12px;color:var(--tx3)">Баланс месяца</span>
+          <span style="font-size:14px;font-weight:600" id="fin-balance">₽0</span>
+        </div>
+        <div class="pbar" style="height:5px"><div class="pfill teal" id="fin-bar" style="width:50%"></div></div>
+      </div>
+      <div class="chips" id="fin-chips">
+        <div class="chip active" onclick="filterFin('all',this)">Все</div>
+        <div class="chip" onclick="filterFin('in',this)">Доходы</div>
+        <div class="chip" onclick="filterFin('out',this)">Расходы</div>
+        <div class="chip" onclick="filterFin('food',this)">🍔 Еда</div>
+        <div class="chip" onclick="filterFin('transport',this)">🚗 Транспорт</div>
+        <div class="chip" onclick="filterFin('health',this)">💊 Здоровье</div>
+      </div>
+      <div class="card" style="padding:4px 14px" id="fin-list"></div>
+      <button class="btn btn-primary" onclick="openM('m-fin')">+ Добавить</button>
+    </div>
+
+    <!-- ═══════ SOMEDAY ═══════ -->
+    <div class="page" id="p-someday">
+      <div class="ph">
+        <div class="ph-title">Когда-нибудь</div>
+        <div class="ph-sub">Отложенные желания и идеи</div>
+      </div>
+      <div class="sg">
+        <div class="sc rose">
+          <div class="sc-lbl">Желаний</div>
+          <div class="sc-val rose" id="sd-count">0</div>
+        </div>
+        <div class="sc gold">
+          <div class="sc-lbl">Сумма</div>
+          <div class="sc-val gold" id="sd-sum">₽0</div>
+          <div class="sc-sub">если купить всё</div>
+        </div>
+      </div>
+      <div class="chips" id="sd-chips">
+        <div class="chip active" onclick="filterSD('all',this)">Все</div>
+        <div class="chip" onclick="filterSD('buy',this)">🛍 Купить</div>
+        <div class="chip" onclick="filterSD('do',this)">✈️ Сделать</div>
+        <div class="chip" onclick="filterSD('visit',this)">📍 Посетить</div>
+      </div>
+      <div class="card" style="padding:4px 14px" id="sd-list"></div>
+      <button class="btn btn-primary" onclick="openM('m-sd')">+ Добавить желание</button>
+    </div>
+
+    <!-- ═══════ SELF ═══════ -->
+    <div class="page" id="p-self">
+      <div class="ph">
+        <div class="ph-title">Саморазвитие</div>
+        <div class="ph-sub">Стань на 1% лучше каждый день</div>
+      </div>
+      <div class="sg">
+        <div class="sc teal">
+          <div class="sc-lbl">Прочитано</div>
+          <div class="sc-val teal" id="self-read">0</div>
+        </div>
+        <div class="sc blue">
+          <div class="sc-lbl">Просмотрено</div>
+          <div class="sc-val blue" id="self-watch">0</div>
+        </div>
+      </div>
+      <div class="chips" id="self-chips">
+        <div class="chip active" onclick="filterSelf('all',this)">Все</div>
+        <div class="chip" onclick="filterSelf('book',this)">📚 Книги</div>
+        <div class="chip" onclick="filterSelf('video',this)">🎥 Видео</div>
+        <div class="chip" onclick="filterSelf('course',this)">🎓 Курсы</div>
+        <div class="chip" onclick="filterSelf('podcast',this)">🎙 Подкасты</div>
+        <div class="chip" onclick="filterSelf('article',this)">📰 Статьи</div>
+      </div>
+      <div class="card" style="padding:4px 14px" id="self-list"></div>
+      <button class="btn btn-primary" onclick="openM('m-self')">+ Добавить материал</button>
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- ═══ BOTTOM NAV ═══ -->
+  <nav>
+    <div class="ni active" onclick="go('home')" id="n-home">
+      <div class="ni-ico">🏠</div>
+      <div class="ni-lbl">Сводка</div>
+    </div>
+    <div class="ni" onclick="go('projects')" id="n-projects">
+      <div class="ni-ico">📋</div>
+      <div class="ni-lbl">Проекты</div>
+    </div>
+    <div class="ni" onclick="go('habits')" id="n-habits">
+      <div class="ni-ico">🔥</div>
+      <div class="ni-lbl">Привычки</div>
+    </div>
+    <div class="ni" onclick="go('finance')" id="n-finance">
+      <div class="ni-ico">💰</div>
+      <div class="ni-lbl">Финансы</div>
+    </div>
+    <div class="ni" onclick="go('someday')" id="n-someday">
+      <div class="ni-ico">🌙</div>
+      <div class="ni-lbl">Когда-то</div>
+    </div>
+    <div class="ni" onclick="go('self')" id="n-self">
+      <div class="ni-ico">📚</div>
+      <div class="ni-lbl">Рост</div>
+    </div>
+  </nav>
+</div>
+
+<!-- ═══════════════════ PROJECT DETAIL ═══════════════════ -->
+<div class="detail-overlay" id="detail-proj">
+  <div class="detail-head">
+    <div class="detail-back" onclick="closeDetail('detail-proj')">←</div>
+    <div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700" id="dp-title">—</div>
+      <div style="font-size:11px;color:var(--tx3)" id="dp-sub">—</div>
+    </div>
+    <div style="margin-left:auto" id="dp-badge"></div>
+  </div>
+  <div class="detail-body" id="dp-body"></div>
+</div>
+
+<!-- ═══════════════════ MODALS ═══════════════════ -->
+
+<!-- New Project -->
+<div class="overlay" id="m-proj" onclick="closeOut(event,'m-proj')">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Новый проект</div>
+    <div class="fg"><label class="fl">Название</label><input class="fi" id="pn-name" placeholder="Название проекта..."></div>
+    <div class="fg"><label class="fl">Описание</label><textarea class="ft" id="pn-desc" placeholder="Цель, детали, контекст..."></textarea></div>
+    <div class="fg">
+      <label class="fl">Статус</label>
+      <select class="fs" id="pn-status">
+        <option value="active">Активный</option>
+        <option value="paused">На паузе</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="addProject()">Создать проект</button>
+  </div>
+</div>
+
+<!-- New Task (inside project) -->
+<div class="overlay" id="m-task" onclick="closeOut(event,'m-task')">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Новая задача</div>
+    <div class="fg"><label class="fl">Задача</label><input class="fi" id="tn-name" placeholder="Что нужно сделать?"></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">⏱ Часов</label><input class="fi" id="tn-time" type="number" min="0" placeholder="0"></div>
+      <div class="fg"><label class="fl">💰 Затраты ₽</label><input class="fi" id="tn-cost" type="number" min="0" placeholder="0"></div>
+    </div>
+    <button class="btn btn-primary" onclick="addTask()">Добавить задачу</button>
+  </div>
+</div>
+
+<!-- New Habit -->
+<div class="overlay" id="m-hab" onclick="closeOut(event,'m-hab')">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Новая привычка</div>
+    <div class="fg"><label class="fl">Привычка</label><input class="fi" id="hn-name" placeholder="Медитация, спорт, чтение..."></div>
+    <div class="fg">
+      <label class="fl">Иконка (эмодзи)</label>
+      <input class="fi" id="hn-ico" placeholder="🔥" maxlength="4">
+    </div>
+    <div class="fg">
+      <label class="fl">Частота</label>
+      <select class="fs" id="hn-freq">
+        <option value="daily">Каждый день</option>
+        <option value="weekdays">Будни</option>
+        <option value="weekends">Выходные</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="addHabit()">Создать привычку</button>
+  </div>
+</div>
+
+<!-- New Finance -->
+<div class="overlay" id="m-fin" onclick="closeOut(event,'m-fin')">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Новая запись</div>
+    <div class="fg">
+      <label class="fl">Тип</label>
+      <select class="fs" id="fn-type">
+        <option value="out">Расход</option>
+        <option value="in">Доход</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Название</label><input class="fi" id="fn-name" placeholder="За что / откуда..."></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Сумма ₽</label><input class="fi" id="fn-amount" type="number" min="0" placeholder="0"></div>
+      <div class="fg">
+        <label class="fl">Категория</label>
+        <select class="fs" id="fn-cat">
+          <option value="food">🍔 Еда</option>
+          <option value="transport">🚗 Транспорт</option>
+          <option value="health">💊 Здоровье</option>
+          <option value="home">🏠 Дом</option>
+          <option value="fun">🎮 Развлечения</option>
+          <option value="work">💼 Работа/Доход</option>
+          <option value="other">📦 Прочее</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addFinance()">Сохранить</button>
+  </div>
+</div>
+
+<!-- New Someday -->
+<div class="overlay" id="m-sd" onclick="closeOut(event,'m-sd')">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Новое желание</div>
+    <div class="fg"><label class="fl">Название</label><input class="fi" id="sdn-name" placeholder="Что хочется?"></div>
+    <div class="fg">
+      <label class="fl">Тип</label>
+      <select class="fs" id="sdn-type">
+        <option value="buy">🛍 Купить</option>
+        <option value="do">✈️ Сделать / Попробовать</option>
+        <option value="visit">📍 Посетить</option>
+      </select>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Цена ₽ (опц.)</label><input class="fi" id="sdn-price" type="number" min="0" placeholder="0"></div>
+      <div class="fg"><label class="fl">Приоритет</label>
+        <select class="fs" id="sdn-prio">
+          <option value="med">Средний</option>
+          <option value="high">Высокий</option>
+          <option value="low">Низкий</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addSomeday()">Добавить</button>
+  </div>
+</div>
+
+<!-- New Self -->
+<div class="overlay" id="m-self" onclick="closeOut(event,'m-self')">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Новый материал</div>
+    <div class="fg"><label class="fl">Название</label><input class="fi" id="sen-name" placeholder="Название книги / видео..."></div>
+    <div class="fg"><label class="fl">Автор / Канал (опц.)</label><input class="fi" id="sen-author" placeholder="Кто создал?"></div>
+    <div class="fr">
+      <div class="fg">
+        <label class="fl">Тип</label>
+        <select class="fs" id="sen-type">
+          <option value="book">📚 Книга</option>
+          <option value="video">🎥 Видео</option>
+          <option value="course">🎓 Курс</option>
+          <option value="podcast">🎙 Подкаст</option>
+          <option value="article">📰 Статья</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Тема</label>
+        <select class="fs" id="sen-topic">
+          <option value="mindset">🧠 Мышление</option>
+          <option value="biz">💼 Бизнес</option>
+          <option value="tech">⚙️ Технологии</option>
+          <option value="health">💪 Здоровье</option>
+          <option value="finance">💰 Финансы</option>
+          <option value="other">🌱 Другое</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addSelf()">Добавить</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════ STATE ═══════════════════════
+const KEY = 'pf2_v1';
+let S = { projects:[], habits:[], finance:[], someday:[], self:[], habDates:{} };
+let projFilter='all', finFilter='all', sdFilter='all', selfFilter='all';
+let activeProjId = null, activeTaskProjId = null;
+
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} }
+function load(){
+  try{
+    const d = localStorage.getItem(KEY);
+    if(d){ const p=JSON.parse(d); Object.assign(S,p); }
+  }catch(e){}
+}
+
+// ═══════════════════════ INIT ═══════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  try{ window.Telegram?.WebApp?.ready(); }catch(e){}
+  load();
+  initDate();
+  renderAll();
+});
+
+function initDate(){
+  const now = new Date();
+  const opts = {weekday:'long',day:'numeric',month:'long'};
+  document.getElementById('h-date').textContent =
+    now.toLocaleDateString('ru',opts).replace(/^./,c=>c.toUpperCase());
+}
+
+function renderAll(){ renderHome(); renderProjects(); renderHabits(); renderFinance(); renderSomeday(); renderSelf(); }
+
+// ═══════════════════════ NAV ═══════════════════════
+function go(tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('p-'+tab).classList.add('active');
+  document.getElementById('n-'+tab).classList.add('active');
+}
+
+// ═══════════════════════ MODALS ═══════════════════════
+function openM(id){ document.getElementById(id).classList.add('open'); }
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
+function closeOut(e,id){ if(e.target.classList.contains('overlay')) closeM(id); }
+
+// ═══════════════════════ DETAIL ═══════════════════════
+function openDetail(id){
+  document.getElementById(id).classList.add('open');
+}
+function closeDetail(id){
+  document.getElementById(id).classList.remove('open');
+}
+
+// ═══════════════════════ UTILS ═══════════════════════
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(n){
+  n=+n||0;
+  if(n>=1000000) return (n/1000000).toFixed(1)+'M';
+  if(n>=1000) return (n/1000).toFixed(1)+'K';
+  return n.toLocaleString('ru');
+}
+function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function monthKey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1); }
+function last7(){
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    days.push(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate());
+  }
+  return days;
+}
+function dayLabel(key){
+  const parts=key.split('-');
+  const d=new Date(+parts[0],+parts[1]-1,+parts[2]);
+  return ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()];
+}
+
+// ═══════════════════════ HOME ═══════════════════════
+function renderHome(){
+  const today = todayKey();
+  const mo = monthKey();
+
+  // habits done today
+  const habDoneToday = S.habits.filter(h=>(S.habDates[h.id]||[]).includes(today)).length;
+  const habTotal = S.habits.length;
+  document.getElementById('hs-hab').textContent = habDoneToday+'/'+habTotal;
+
+  // tasks
+  const allTasks = S.projects.flatMap(p=>p.tasks||[]);
+  const tasksDone = allTasks.filter(t=>t.done).length;
+  document.getElementById('hs-tasks').textContent = tasksDone+'/'+allTasks.length;
+
+  // finance this month
+  const income = S.finance.filter(f=>f.type==='in'&&f.mo===mo).reduce((a,f)=>a+f.amount,0);
+  const spend  = S.finance.filter(f=>f.type==='out'&&f.mo===mo).reduce((a,f)=>a+f.amount,0);
+  document.getElementById('hs-income').textContent = '₽'+fmt(income);
+  document.getElementById('hs-spend').textContent  = '₽'+fmt(spend);
+
+  // hero pct
+  let items=0,done=0;
+  items+=habTotal; done+=habDoneToday;
+  items+=allTasks.length; done+=tasksDone;
+  const pct = items>0 ? Math.round(done/items*100) : 0;
+  document.getElementById('h-pct').textContent = pct;
+  document.getElementById('h-bar').style.width = pct+'%';
+
+  const msgs=['Сегодня ты можешь стать лучше','Маленькие шаги меняют всё','Дисциплина — это свобода','Каждое действие на счету'];
+  document.getElementById('h-sub').textContent = msgs[new Date().getDay()%msgs.length];
+
+  // habits mini list
+  const habList = document.getElementById('hs-hab-list');
+  if(!S.habits.length){
+    habList.innerHTML = `<div style="padding:16px 0;text-align:center;color:var(--tx3);font-size:13px">Добавьте первую привычку</div>`;
+  } else {
+    habList.innerHTML = S.habits.slice(0,4).map(h=>{
+      const done = (S.habDates[h.id]||[]).includes(today);
+      return `<div class="habit-row">
+        <div class="hcheck ${done?'done':''}" onclick="toggleHabit('${h.id}')"></div>
+        <div class="hbody">
+          <div class="hname ${done?'done':''}">${h.ico||'⭐'} ${esc(h.name)}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // projects mini
+  const projList = document.getElementById('hs-proj-list');
+  const active = S.projects.filter(p=>p.status==='active').slice(0,2);
+  if(!active.length){
+    projList.innerHTML = `<div class="card"><div style="text-align:center;color:var(--tx3);font-size:13px;padding:8px 0">Нет активных проектов</div></div>`;
+  } else {
+    projList.innerHTML = active.map(p=>projMiniCard(p)).join('');
+  }
+
+  // expenses mini
+  const expList = document.getElementById('hs-exp-list');
+  const recent = [...S.finance].sort((a,b)=>b.ts-a.ts).slice(0,3);
+  if(!recent.length){
+    expList.innerHTML = `<div style="padding:16px 0;text-align:center;color:var(--tx3);font-size:13px">Нет записей</div>`;
+  } else {
+    expList.innerHTML = recent.map(expRowHTML).join('');
+  }
+}
+
+// ═══════════════════════ PROJECTS ═══════════════════════
+function projMiniCard(p){
+  const tasks=p.tasks||[];
+  const done=tasks.filter(t=>t.done).length;
+  const pct=tasks.length?Math.round(done/tasks.length*100):0;
+  const totalTime=tasks.reduce((a,t)=>a+(+t.time||0),0);
+  const totalCost=tasks.reduce((a,t)=>a+(+t.cost||0),0);
+  return `<div class="card" onclick="openProjectDetail('${p.id}')">
+    <div class="card-row" style="margin-bottom:8px">
+      <div style="font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">${esc(p.name)}</div>
+      <span class="badge ${p.status==='active'?'lime':p.status==='paused'?'gold':'blue'}">${p.status==='active'?'Актив':p.status==='paused'?'Пауза':'Готово'}</span>
+    </div>
+    ${p.desc?`<div style="font-size:12px;color:var(--tx2);margin-bottom:10px;line-height:1.5">${esc(p.desc)}</div>`:''}
+    <div style="display:flex;gap:12px;font-size:11px;color:var(--tx3);margin-bottom:${tasks.length?'10':'0'}px">
+      <span>📌 ${tasks.length} задач</span>
+      ${totalTime?`<span>⏱ ${totalTime}ч</span>`:''}
+      ${totalCost?`<span>💰 ₽${fmt(totalCost)}</span>`:''}
+    </div>
+    ${tasks.length?`<div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--tx3);margin-bottom:4px"><span>${done}/${tasks.length}</span><span>${pct}%</span></div>
+      <div class="pbar"><div class="pfill blue" style="width:${pct}%"></div></div>
+    </div>`:''}
+  </div>`;
+}
+
+function renderProjects(){
+  let list = S.projects;
+  if(projFilter!=='all') list=list.filter(p=>p.status===projFilter);
+  document.getElementById('proj-meta').textContent = S.projects.length+' проектов';
+  const el=document.getElementById('proj-list');
+  if(!list.length){
+    el.innerHTML=`<div class="empty"><div class="empty-ico">📋</div><div class="empty-txt">Проектов нет.<br>Создайте первый!</div></div>`;
+    return;
+  }
+  el.innerHTML=list.map(p=>projMiniCard(p)).join('');
+}
+
+function filterProj(f,el){
+  projFilter=f;
+  document.querySelectorAll('#proj-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderProjects();
+}
+
+function addProject(){
+  const name=document.getElementById('pn-name').value.trim();
+  if(!name) return;
+  S.projects.unshift({ id:uid(), name, desc:document.getElementById('pn-desc').value.trim(), status:document.getElementById('pn-status').value, tasks:[], ts:Date.now() });
+  save(); renderAll();
+  closeM('m-proj');
+  ['pn-name','pn-desc'].forEach(id=>document.getElementById(id).value='');
+}
+
+// Project Detail
+function openProjectDetail(id){
+  activeProjId=id;
+  activeTaskProjId=id;
+  const p=S.projects.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('dp-title').textContent=p.name;
+  document.getElementById('dp-badge').innerHTML=`<span class="badge ${p.status==='active'?'lime':p.status==='paused'?'gold':'blue'}">${p.status==='active'?'Активный':p.status==='paused'?'Пауза':'Готово'}</span>`;
+  renderDetailBody(p);
+  openDetail('detail-proj');
+}
+
+function renderDetailBody(p){
+  const tasks=p.tasks||[];
+  const done=tasks.filter(t=>t.done).length;
+  const pct=tasks.length?Math.round(done/tasks.length*100):0;
+  const totalTime=tasks.reduce((a,t)=>a+(+t.time||0),0);
+  const totalCost=tasks.reduce((a,t)=>a+(+t.cost||0),0);
+
+  document.getElementById('dp-sub').textContent=done+'/'+tasks.length+' задач · '+pct+'%';
+
+  document.getElementById('dp-body').innerHTML=`
+    ${p.desc?`<div class="card" style="margin-bottom:16px;font-size:13px;color:var(--tx2);line-height:1.6">${esc(p.desc)}</div>`:''}
+    <div class="sg" style="margin-bottom:16px">
+      <div class="sc blue"><div class="sc-lbl">Задач</div><div class="sc-val blue">${tasks.length}</div><div class="sc-sub">${done} выполнено</div></div>
+      <div class="sc lime"><div class="sc-lbl">Прогресс</div><div class="sc-val lime">${pct}%</div></div>
+      <div class="sc gold"><div class="sc-lbl">Часов</div><div class="sc-val gold">${totalTime}ч</div></div>
+      <div class="sc red"><div class="sc-lbl">Затраты</div><div class="sc-val red">₽${fmt(totalCost)}</div></div>
+    </div>
+    ${tasks.length?`<div class="pbar" style="height:5px;margin-bottom:20px"><div class="pfill blue" style="width:${pct}%"></div></div>`:''}
+    <div class="sec-head"><span class="sec-title">Задачи</span></div>
+    <div class="card" style="padding:4px 14px;margin-bottom:12px">
+      ${tasks.length?tasks.map(t=>`
+        <div class="task-row">
+          <div class="tcheck ${t.done?'done':''}" onclick="toggleTask('${p.id}','${t.id}')"></div>
+          <div class="tbody">
+            <div class="tname ${t.done?'done':''}">${esc(t.name)}</div>
+            <div class="ttags">
+              ${t.time?`<span class="ttag time">⏱ ${t.time}ч</span>`:''}
+              ${t.cost?`<span class="ttag cost">💰 ₽${fmt(t.cost)}</span>`:''}
+            </div>
+          </div>
+          <div class="btn-icon" onclick="deleteTask('${p.id}','${t.id}')" style="font-size:14px;opacity:.5">✕</div>
+        </div>`).join('')
+      : `<div style="padding:18px 0;text-align:center;color:var(--tx3);font-size:13px">Задач пока нет</div>`}
+    </div>
+    <button class="btn btn-primary" onclick="openM('m-task')" style="margin-bottom:12px">+ Добавить задачу</button>
+    <div class="div"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" style="flex:1;margin-top:0" onclick="cycleStatus('${p.id}')">
+        ${p.status==='active'?'⏸ На паузу':p.status==='paused'?'▶ Активировать':'🔄 Перезапустить'}
+      </button>
+      <button class="btn btn-ghost" style="margin-top:0;background:var(--red-dim);color:var(--red);border-color:var(--red-dim)" onclick="deleteProject('${p.id}')">🗑</button>
+    </div>
+  `;
+}
+
+function toggleTask(projId,taskId){
+  const p=S.projects.find(x=>x.id===projId);
+  if(!p) return;
+  const t=(p.tasks||[]).find(x=>x.id===taskId);
+  if(t){ t.done=!t.done; save(); renderDetailBody(p); document.getElementById('dp-sub').textContent=(p.tasks.filter(x=>x.done).length)+'/'+p.tasks.length+' задач'; renderHome(); }
+}
+
+function deleteTask(projId,taskId){
+  const p=S.projects.find(x=>x.id===projId);
+  if(!p) return;
+  p.tasks=(p.tasks||[]).filter(x=>x.id!==taskId);
+  save(); renderDetailBody(p); renderProjects();
+}
+
+function addTask(){
+  const name=document.getElementById('tn-name').value.trim();
+  if(!name) return;
+  const p=S.projects.find(x=>x.id===activeTaskProjId);
+  if(!p) return;
+  if(!p.tasks) p.tasks=[];
+  p.tasks.push({ id:uid(), name, time:document.getElementById('tn-time').value||0, cost:document.getElementById('tn-cost').value||0, done:false });
+  save(); renderDetailBody(p); renderProjects();
+  closeM('m-task');
+  ['tn-name','tn-time','tn-cost'].forEach(id=>document.getElementById(id).value='');
+}
+
+function cycleStatus(id){
+  const p=S.projects.find(x=>x.id===id);
+  if(!p) return;
+  p.status=p.status==='active'?'paused':p.status==='paused'?'done':'active';
+  document.getElementById('dp-badge').innerHTML=`<span class="badge ${p.status==='active'?'lime':p.status==='paused'?'gold':'blue'}">${p.status==='active'?'Активный':p.status==='paused'?'Пауза':'Готово'}</span>`;
+  save(); renderDetailBody(p); renderProjects();
+}
+
+function deleteProject(id){
+  S.projects=S.projects.filter(x=>x.id!==id);
+  save(); closeDetail('detail-proj'); renderAll();
+}
+
+// ═══════════════════════ HABITS ═══════════════════════
+function renderHabits(){
+  const today=todayKey();
+  const done=S.habits.filter(h=>(S.habDates[h.id]||[]).includes(today)).length;
+  document.getElementById('hab-today').textContent=done+'/'+S.habits.length;
+  document.getElementById('hab-total').textContent=S.habits.length;
+
+  // streak: days in a row where all habits done (or at least one if no habits yet)
+  // simple streak calc
+  const streak=calcStreak();
+  document.getElementById('hab-streak-val').textContent=streak;
+
+  const el=document.getElementById('hab-list');
+  if(!S.habits.length){
+    el.innerHTML=`<div class="empty"><div class="empty-ico">🔥</div><div class="empty-txt">Добавьте первую привычку<br>и начните серию</div></div>`;
+    return;
+  }
+  const days=last7();
+  el.innerHTML=S.habits.map(h=>{
+    const doneDays=S.habDates[h.id]||[];
+    const doneToday=doneDays.includes(today);
+    const streak=calcHabitStreak(h.id);
+    return `<div class="habit-row">
+      <div class="hcheck ${doneToday?'done':''}" onclick="toggleHabit('${h.id}')"></div>
+      <div class="hbody">
+        <div class="hname ${doneToday?'done':''}">${h.ico||'⭐'} ${esc(h.name)}</div>
+        ${streak>1?`<div class="hstreak">🔥 ${streak} дней подряд</div>`:''}
+        <div class="hdays">
+          ${days.map(d=>`<div class="hday ${doneDays.includes(d)?'done':''} ${d===today?'today':''}">${dayLabel(d)}</div>`).join('')}
+        </div>
+      </div>
+      <div class="btn-icon" onclick="deleteHabit('${h.id}')" style="font-size:14px;opacity:.4">✕</div>
+    </div>`;
+  }).join('');
+}
+
+function calcStreak(){
+  if(!S.habits.length) return 0;
+  const today=todayKey();
+  let streak=0;
+  for(let i=0;i<365;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    const allDone=S.habits.every(h=>(S.habDates[h.id]||[]).includes(key));
+    if(key===today && !allDone){ continue; } // today might not be done yet
+    else if(allDone){ streak++; }
+    else if(key!==today){ break; }
+  }
+  return streak;
+}
+
+function calcHabitStreak(id){
+  const dates=S.habDates[id]||[];
+  let streak=0;
+  for(let i=0;i<365;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    if(dates.includes(key)) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function toggleHabit(id){
+  const today=todayKey();
+  if(!S.habDates[id]) S.habDates[id]=[];
+  const idx=S.habDates[id].indexOf(today);
+  if(idx>-1) S.habDates[id].splice(idx,1);
+  else S.habDates[id].push(today);
+  save(); renderHabits(); renderHome();
+}
+
+function addHabit(){
+  const name=document.getElementById('hn-name').value.trim();
+  if(!name) return;
+  S.habits.push({ id:uid(), name, ico:document.getElementById('hn-ico').value||'⭐', freq:document.getElementById('hn-freq').value });
+  save(); renderAll();
+  closeM('m-hab');
+  ['hn-name','hn-ico'].forEach(id=>document.getElementById(id).value='');
+}
+
+function deleteHabit(id){
+  S.habits=S.habits.filter(x=>x.id!==id);
+  delete S.habDates[id];
+  save(); renderAll();
+}
+
+// ═══════════════════════ FINANCE ═══════════════════════
+const catMeta={
+  food:     {ico:'🍔',cls:'cat-food'},
+  transport:{ico:'🚗',cls:'cat-transport'},
+  health:   {ico:'💊',cls:'cat-health'},
+  home:     {ico:'🏠',cls:'cat-home'},
+  fun:      {ico:'🎮',cls:'cat-fun'},
+  work:     {ico:'💼',cls:'cat-other'},
+  other:    {ico:'📦',cls:'cat-other'},
+};
+
+function expRowHTML(f){
+  const cm=catMeta[f.cat]||catMeta.other;
+  const d=new Date(f.ts);
+  const ds=d.toLocaleDateString('ru',{day:'numeric',month:'short'});
+  return `<div class="exp-row">
+    <div class="eico ${cm.cls}">${cm.ico}</div>
+    <div class="einfo">
+      <div class="ename">${esc(f.name)}</div>
+      <div class="edate">${ds}</div>
+    </div>
+    <div class="eamt ${f.type}">${f.type==='out'?'−':'+'} ₽${fmt(f.amount)}</div>
+  </div>`;
+}
+
+function renderFinance(){
+  const mo=monthKey();
+  const income=S.finance.filter(f=>f.type==='in'&&f.mo===mo).reduce((a,f)=>a+f.amount,0);
+  const spend =S.finance.filter(f=>f.type==='out'&&f.mo===mo).reduce((a,f)=>a+f.amount,0);
+  document.getElementById('fin-in').textContent='₽'+fmt(income);
+  document.getElementById('fin-out').textContent='₽'+fmt(spend);
+  const bal=income-spend;
+  document.getElementById('fin-balance').textContent=(bal>=0?'+':'')+'₽'+fmt(bal);
+  document.getElementById('fin-balance').style.color=bal>=0?'var(--teal)':'var(--red)';
+  const total=income+spend||1;
+  document.getElementById('fin-bar').style.width=Math.round(income/total*100)+'%';
+
+  let list=[...S.finance].sort((a,b)=>b.ts-a.ts);
+  if(finFilter==='in') list=list.filter(f=>f.type==='in');
+  else if(finFilter==='out') list=list.filter(f=>f.type==='out');
+  else if(finFilter!=='all') list=list.filter(f=>f.cat===finFilter);
+
+  const el=document.getElementById('fin-list');
+  if(!list.length){
+    el.innerHTML=`<div class="empty"><div class="empty-ico">💰</div><div class="empty-txt">Записей нет. Добавьте первую!</div></div>`;
+    return;
+  }
+  el.innerHTML=list.map(expRowHTML).join('');
+}
+
+function filterFin(f,el){
+  finFilter=f;
+  document.querySelectorAll('#fin-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderFinance();
+}
+
+function addFinance(){
+  const name=document.getElementById('fn-name').value.trim();
+  const amount=+document.getElementById('fn-amount').value||0;
+  if(!name||!amount) return;
+  S.finance.push({ id:uid(), name, amount, type:document.getElementById('fn-type').value, cat:document.getElementById('fn-cat').value, mo:monthKey(), ts:Date.now() });
+  save(); renderAll();
+  closeM('m-fin');
+  ['fn-name','fn-amount'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ═══════════════════════ SOMEDAY ═══════════════════════
+const sdTypeLabel={buy:'🛍 Купить',do:'✈️ Сделать',visit:'📍 Посетить'};
+const sdPrioLabel={high:'🔴 Высокий',med:'🟡 Средний',low:'🟢 Низкий'};
+
+function renderSomeday(){
+  let list=S.someday;
+  if(sdFilter!=='all') list=list.filter(x=>x.type===sdFilter);
+  const total=S.someday.length;
+  const sum=S.someday.reduce((a,x)=>a+(+x.price||0),0);
+  document.getElementById('sd-count').textContent=total;
+  document.getElementById('sd-sum').textContent='₽'+fmt(sum);
+
+  const el=document.getElementById('sd-list');
+  if(!list.length){
+    el.innerHTML=`<div class="empty"><div class="empty-ico">🌙</div><div class="empty-txt">Сюда попадают мечты,<br>которые пока подождут</div></div>`;
+    return;
+  }
+  el.innerHTML=list.map(x=>`
+    <div class="sd-row">
+      <div class="sdcheck ${x.done?'done':''}" onclick="toggleSD('${x.id}')"></div>
+      <div class="sdbody">
+        <div class="sdname ${x.done?'done':''}">${esc(x.name)}</div>
+        <div class="sdcat">${sdTypeLabel[x.type]||x.type}</div>
+      </div>
+      ${x.price?`<div class="sdprice">₽${fmt(x.price)}</div>`:''}
+      <div class="btn-icon" onclick="deleteSD('${x.id}')" style="font-size:14px;opacity:.4;margin-left:4px">✕</div>
+    </div>`).join('');
+}
+
+function filterSD(f,el){
+  sdFilter=f;
+  document.querySelectorAll('#sd-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderSomeday();
+}
+
+function toggleSD(id){
+  const x=S.someday.find(s=>s.id===id);
+  if(x){ x.done=!x.done; save(); renderSomeday(); }
+}
+
+function addSomeday(){
+  const name=document.getElementById('sdn-name').value.trim();
+  if(!name) return;
+  S.someday.push({ id:uid(), name, type:document.getElementById('sdn-type').value, price:+document.getElementById('sdn-price').value||0, prio:document.getElementById('sdn-prio').value, done:false, ts:Date.now() });
+  save(); renderSomeday();
+  closeM('m-sd');
+  ['sdn-name','sdn-price'].forEach(id=>document.getElementById(id).value='');
+}
+
+function deleteSD(id){
+  S.someday=S.someday.filter(x=>x.id!==id);
+  save(); renderSomeday();
+}
+
+// ═══════════════════════ SELF DEV ═══════════════════════
+const selfTypeIco={book:'📚',video:'🎥',course:'🎓',podcast:'🎙',article:'📰'};
+const selfTopicLabel={mindset:'🧠 Мышление',biz:'💼 Бизнес',tech:'⚙️ Технологии',health:'💪 Здоровье',finance:'💰 Финансы',other:'🌱 Другое'};
+
+function renderSelf(){
+  const read=S.self.filter(x=>x.done&&x.type==='book').length;
+  const watch=S.self.filter(x=>x.done&&(x.type==='video'||x.type==='course')).length;
+  document.getElementById('self-read').textContent=read;
+  document.getElementById('self-watch').textContent=watch;
+
+  let list=S.self;
+  if(selfFilter!=='all') list=list.filter(x=>x.type===selfFilter);
+
+  const el=document.getElementById('self-list');
+  if(!list.length){
+    el.innerHTML=`<div class="empty"><div class="empty-ico">📚</div><div class="empty-txt">Добавь что хочешь<br>прочитать или посмотреть</div></div>`;
+    return;
+  }
+  el.innerHTML=list.map(x=>`
+    <div class="self-row">
+      <div class="selfcheck ${x.done?'done':''}" onclick="toggleSelf('${x.id}')"></div>
+      <div class="selfbody">
+        <div class="selfname ${x.done?'done':''}">${selfTypeIco[x.type]||'📌'} ${esc(x.name)}</div>
+        <div class="selfmeta">${x.author?esc(x.author)+' · ':''}${selfTopicLabel[x.topic]||x.topic}</div>
+      </div>
+      <div class="btn-icon" onclick="deleteSelf('${x.id}')" style="font-size:14px;opacity:.4">✕</div>
+    </div>`).join('');
+}
+
+function filterSelf(f,el){
+  selfFilter=f;
+  document.querySelectorAll('#self-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderSelf();
+}
+
+function toggleSelf(id){
+  const x=S.self.find(s=>s.id===id);
+  if(x){ x.done=!x.done; save(); renderSelf(); }
+}
+
+function addSelf(){
+  const name=document.getElementById('sen-name').value.trim();
+  if(!name) return;
+  S.self.push({ id:uid(), name, author:document.getElementById('sen-author').value.trim(), type:document.getElementById('sen-type').value, topic:document.getElementById('sen-topic').value, done:false, ts:Date.now() });
+  save(); renderSelf();
+  closeM('m-self');
+  ['sen-name','sen-author'].forEach(id=>document.getElementById(id).value='');
+}
+
+function deleteSelf(id){
+  S.self=S.self.filter(x=>x.id!==id);
+  save(); renderSelf();
+}
+</script>
+</body>
+</html>
